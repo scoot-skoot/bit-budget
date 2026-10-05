@@ -68,8 +68,9 @@ python analysis/plot_roofline.py "results/raw/gemv_baseline_*.csv" --stream resu
 ## Team roles
 | Who | Owns |
 |---|---|
-| **David Ajao** (lead) | Research direction, CPU kernels + harness, measurement methodology, HLS datapaths, integration, final review of all merges |
-| **Partner** | Analysis + plotting scripts, accuracy evaluation (INT4/NF4/MXFP4 on real weights), correctness tests, experiment logs, literature table, diagrams, video/slides |
+| **David Ajao** | Research direction, CPU kernels + harness, measurement methodology, HLS datapaths, integration, final review of all merges |
+| **Trey Dede** | Analysis + plotting scripts, accuracy evaluation (INT4/NF4/MXFP4 on real weights), correctness tests, experiment logs, literature table, diagrams, video/slides |
+( We do share some responsibilities)
 
 Workflow: see [`CONTRIBUTING.md`](CONTRIBUTING.md) (branch per task, small commits, PRs reviewed by David).
 Partner check-in Wednesdays 7 PM; advisor meetings Fridays.

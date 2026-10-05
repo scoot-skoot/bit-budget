@@ -1,90 +1,52 @@
-# Bit Budget — What Does a 4-Bit Weight Cost?
+# Bit Budget
 
-**Team Bit Budget** · UH SPARK-UP, Fall 2026 · Symposium: Fri Nov 20, 2026
+**Team Bit Budget** · UH SPARK-UP, Fall 2026
 
-When a small language model generates text one token at a time (batch size 1), most of the work is a
-matrix-vector multiply (GEMV) that streams every weight from memory once. That makes it
-**memory-bandwidth bound**, so storing weights in 4 bits is the main speedup. But low-bit weights are
-not free: they must be **decoded (dequantized)** before the multiply, which costs cycles on a CPU and
-logic on custom hardware. We call that cost the **quantization tax**.
+Edge LLM decode is mostly memory-bound GEMV. Storing weights in 4 bits cuts traffic, but decoding them (INT4, NF4, MXFP4) costs cycles and logic — the **quantization tax**. This repo measures that cost on CPU and on a small FPGA datapath, with activations held at FP16 so only the weight path changes.
 
-## Research question
-At what point does the memory traffic saved by low-bit weights stop paying for the cycles and
-hardware needed to decode them, and how does that cost differ between three 4-bit formats:
-**INT4** (integers + per-group FP16 scale), **NF4** (16-value codebook, QLoRA) and **MXFP4**
-(E2M1 + shared power-of-two scale, OCP Microscaling)?
+## Layout
 
-**Controlled setup:** a single GEMV microbenchmark on real LLM layer shapes; **activations fixed at FP16**;
-only the weight decoding path changes (see [`docs/decisions.md`](docs/decisions.md)).
-
-| Phase | Weeks | What |
-|---|---|---|
-| CPU baseline | 2–4 | GEMV kernels, STREAM bandwidth, `perf` counters, Roofline: where does decode cost eat the bandwidth savings? |
-| FPGA datapaths | 5–6 | Vitis HLS decode + MAC unit per format: LUT/FF/DSP/BRAM, II, f_max; decode cost reported separately |
-| Accuracy | 3–6 | Python: quantize GPT-2 / TinyLlama weights to each format, measure error (and perplexity) |
-| Freeze + video | 7–8 | Figures from scripts, report, 5–10 min video |
-
-## Repo layout
 ```
-cpu/                 C++17 GEMV benchmarks (CMake)
-  src/gemv_naive.cpp   FP32 baseline + CLI + correctness check vs double reference
-  src/gemv_fp16.*      FP16-weight variant (stub; see TODOs)
-  src/harness.*        warmup / repeats / median-min-max / CSV writer
-  scripts/run_baseline.sh   pinned sweep -> results/raw/*.csv + machine info
-  scripts/perf_counters.sh  perf stat (cycles, instructions, cache/LLC misses)
-  stream/run_stream.sh      fetch + build + run STREAM -> results/stream.csv
-analysis/            Python: plots + accuracy work
-  plot_roofline.py     Roofline from result CSVs + STREAM
-  plot_template.py     starter plot script (partner)
-  accuracy/            INT4 / NF4 / MXFP4 quantization-error work (placeholder)
-fpga/hls/            Vitis HLS units (Weeks 5-6, placeholder)
-docs/                decisions, measurement protocol, experiment-log template, experiments/
-results/raw/         raw CSVs + .machine.txt (COMMITTED, never hand-edited)
-results/processed/   generated figures (gitignored; regenerate with scripts)
+cpu/           C++ GEMV benchmarks, harness, STREAM + perf scripts
+analysis/      Roofline plots, accuracy scripts
+fpga/hls/      HLS decode+MAC units (later)
+docs/          decisions, measurement protocol, experiment logs
+results/raw/   committed CSVs (+ .machine.txt); never hand-edit
+results/processed/  generated figures (gitignored)
 ```
 
 ## Quickstart
-Requirements: Linux, CMake ≥ 3.16, g++ (GCC ≥ 12 for `_Float16`), Python ≥ 3.10, optional `perf`.
+
+Needs: Linux, CMake ≥ 3.16, g++ (GCC ≥ 12 for `_Float16`), Python ≥ 3.10. `perf` optional.
 
 ```bash
-# 1) Build
-cmake -S cpu -B cpu/build -DCMAKE_BUILD_TYPE=Release      # -DBB_NATIVE=OFF to drop -march=native
+cmake -S cpu -B cpu/build -DCMAKE_BUILD_TYPE=Release
 cmake --build cpu/build -j
 
-# 2) Run
-cpu/build/gemv_bench --precision fp32 --M 768 --N 768 --reps 30      # one config
-cpu/scripts/run_baseline.sh                                          # full pinned sweep -> results/raw/
-cpu/stream/run_stream.sh                                             # memory roof -> results/stream.csv
-cpu/scripts/perf_counters.sh fp32 768 3072 200                       # hardware counters
+cpu/build/gemv_bench --precision fp32 --M 768 --N 768 --reps 30
 
-# 3) Plot
+# optional: memory roof + full sweep
+cpu/stream/run_stream.sh
+cpu/scripts/run_baseline.sh
+
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r analysis/requirements.txt
-python analysis/plot_roofline.py "results/raw/gemv_baseline_*.csv" --stream results/stream.csv \
-    --peak-gflops 100 -o results/processed/roofline.png
+python analysis/plot_roofline.py "results/raw/gemv_baseline_*.csv" \
+  --stream results/stream.csv --peak-gflops 100 -o results/processed/roofline.png
 ```
-`--peak-gflops` is a placeholder compute roof until we compute the real one for the machine.
 
-## Team roles
-| Who | Owns |
-|---|---|
-| **David Ajao** | Research direction, CPU kernels + harness, measurement methodology, HLS datapaths, integration, final review of all merges |
-| **Trey Dede** | Analysis + plotting scripts, accuracy evaluation (INT4/NF4/MXFP4 on real weights), correctness tests, experiment logs, literature table, diagrams, video/slides |
-( We do share some responsibilities)
+`--peak-gflops` is a placeholder until you measure peak on your machine. Use `-DBB_NATIVE=OFF` if `-march=native` causes issues.
 
-Workflow: see [`CONTRIBUTING.md`](CONTRIBUTING.md) (branch per task, small commits, PRs reviewed by David).
-Partner check-in Wednesdays 7 PM; advisor meetings Fridays.
+## Docs
 
-## Reproducibility rules
-1. **Raw results are committed** to `results/raw/` exactly as produced, never edited by hand.
-2. **Plots are generated by scripts only** (`analysis/`). No hand-made or hand-edited charts; every figure in the report/video must trace to a script + CSV.
-3. **Record machine info with every run** (`run_baseline.sh` writes `.machine.txt`: CPU model, governor, turbo, compiler, git commit).
-4. Follow [`docs/measurement_protocol.md`](docs/measurement_protocol.md) (pinning, warmup, ≥30 reps, median).
-5. Log runs you might report in `docs/experiments/` using [`docs/experiment_log_template.md`](docs/experiment_log_template.md).
-6. Log design decisions in [`docs/decisions.md`](docs/decisions.md).
+- [`docs/decisions.md`](docs/decisions.md) — locked design choices
+- [`docs/measurement_protocol.md`](docs/measurement_protocol.md) — pinning, warmup, reps, CSV rules
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — branches, PRs, review
+
+Lead: David Ajao. Partner (Trey Dede): analysis / plots / accuracy.
 
 ## Status
-Week 2 (Oct 5–9): baseline. FP32 GEMV + harness working; FP16-weight variant is a stub
-(currently conversion-bound, see `cpu/src/gemv_fp16.cpp`). INT4/NF4/MXFP4 kernels, HLS units and the accuracy script are not started.
 
-License: MIT (see `LICENSE`). STREAM is fetched at run time and is under its own license.
+Week 2 baseline scaffolding (FP32 GEMV + harness). Research kernels (INT4 / NF4 / MXFP4, HLS) TBD.
+
+License: MIT (`LICENSE`). STREAM is fetched at run time under its own license.

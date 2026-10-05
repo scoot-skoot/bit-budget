@@ -1,0 +1,2 @@
+timestamp,kernel,precision,M,N,threads,median_ns,min_ns,max_ns,gflops,gbps
+2026-10-05T16:35:06-0500,gemv_naive,fp32,768,768,1,653340.0,552842.0,819703.0,1.8056,3.6205

@@ -43,7 +43,7 @@ python analysis/plot_roofline.py "results/raw/gemv_baseline_*.csv" \
 - [`docs/measurement_protocol.md`](docs/measurement_protocol.md) — pinning, warmup, reps, CSV rules
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — branches, PRs, review
 
-Lead: David Ajao. Partner (Trey Dede): analysis / plots / accuracy.
+Team: David Ajao and Trey Dede.
 
 ## Status
 

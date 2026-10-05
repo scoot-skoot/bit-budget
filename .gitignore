@@ -1,0 +1,47 @@
+# Build outputs
+build/
+cpu/build/
+*.o
+*.a
+*.so
+*.out
+
+# STREAM (fetched by script, not vendored)
+cpu/stream/stream.c
+cpu/stream/stream_bin
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Model weights / datasets (download via scripts, never commit)
+*.safetensors
+*.bin
+*.pt
+data/hf_cache/
+
+# Vitis HLS / Vivado project dirs and logs
+fpga/hls/**/proj_*/
+fpga/hls/**/solution*/
+fpga/hls/**/.Xil/
+*.jou
+vitis_hls.log
+vivado*.log
+.Xil/
+*.runs/
+*.cache/
+*.hw/
+*.ip_user_files/
+*.sim/
+
+# Generated plots: regenerate with analysis/ scripts
+results/processed/*.png
+results/processed/*.pdf
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store

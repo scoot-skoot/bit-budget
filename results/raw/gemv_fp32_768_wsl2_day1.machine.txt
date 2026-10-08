@@ -1,0 +1,10 @@
+# Machine note for gemv_fp32_768_wsl2_day1.csv
+# Captured retrospectively on 2026-10-08 (full lscpu was not saved on Day 1).
+# Overwrite this file with:  lscpu > results/raw/gemv_fp32_768_wsl2_day1.machine.txt
+
+hostname: Acer Nitro (WSL2)
+OS: WSL2 Linux (exact kernel unknown at Day 1)
+CPU affinity at Day 1 run: CPUs 0-7 (mask 0xff)
+CPU governor: not exposed in WSL2
+turbo: not exposed in WSL2
+notes: Day 1 GEMV run was unpinned; treat as smoke baseline.

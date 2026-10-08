@@ -35,6 +35,16 @@ python analysis/plot_roofline.py "results/raw/gemv_baseline_*.csv" \
   --stream results/stream.csv --peak-gflops 100 -o results/processed/roofline.png
 ```
 
+### Python only (analysis, plots, accuracy)
+
+The Python side needs no C++ toolchain and runs natively on Linux, macOS, or Windows. The requirements file lives in `analysis/`, so run from the repo root:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate        # Windows PowerShell: .venv\Scripts\Activate.ps1
+pip install -r analysis/requirements.txt
+```
+
 `--peak-gflops` is a placeholder until you measure peak on your machine. Use `-DBB_NATIVE=OFF` if `-march=native` causes issues.
 
 ## Docs

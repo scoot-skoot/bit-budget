@@ -1,0 +1,104 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram name="overview" id="overview">
+    <mxGraphModel dx="1600" dy="800" grid="1" gridSize="10" pageWidth="1540" pageHeight="690">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Bit Budget: what does a 4-bit weight cost?" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;whiteSpace=wrap;align=center;fontSize=20;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="0" y="20" width="1540" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_cpu" value="&lt;b&gt;CPU study&lt;/b&gt;&lt;br&gt;motivation (RQ1)" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;whiteSpace=wrap;align=left;fontSize=14;fontColor=#5B7DB1;" vertex="1" parent="1">
+          <mxGeometry x="30" y="90" width="200" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_fpga" value="&lt;b&gt;FPGA units&lt;/b&gt;&lt;br&gt;hardware cost (RQ2)" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;whiteSpace=wrap;align=left;fontSize=14;fontColor=#C08A2B;" vertex="1" parent="1">
+          <mxGeometry x="30" y="310" width="200" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_py" value="&lt;b&gt;Python evaluation&lt;/b&gt;&lt;br&gt;accuracy (RQ3)" style="text;html=1;strokeColor=none;fillColor=none;verticalAlign=middle;whiteSpace=wrap;align=left;fontSize=14;fontColor=#5A9A5A;" vertex="1" parent="1">
+          <mxGeometry x="30" y="530" width="200" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="c1" value="Packed weights&lt;br&gt;in DRAM&lt;br&gt;(FP32 down to 4-bit)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#E8EEF7;strokeColor=#5B7DB1;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="250" y="90" width="220" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" value="Memory bandwidth&lt;br&gt;limit&lt;br&gt;(STREAM roof)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#E8EEF7;strokeColor=#5B7DB1;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="510" y="90" width="220" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" value="Software decode&lt;br&gt;(dequantize)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#E8EEF7;strokeColor=#5B7DB1;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="770" y="90" width="220" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" value="Multiply-accumulate&lt;br&gt;y = W x" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#E8EEF7;strokeColor=#5B7DB1;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1030" y="90" width="220" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" value="Speedup vs.&lt;br&gt;bits per weight&lt;br&gt;(Roofline plot)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#E8EEF7;strokeColor=#5B7DB1;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1290" y="90" width="220" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="f1" value="Packed 4-bit weights&lt;br&gt;+ block scale" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#FDF1DC;strokeColor=#C08A2B;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="250" y="310" width="220" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="f2" value="Decode stage&lt;br&gt;INT4 | NF4 | MXFP4&lt;br&gt;(only block that differs)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;fillColor=#F6C78A;strokeColor=#A8620B;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="510" y="310" width="220" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="f3" value="FP16 multiply-&lt;br&gt;accumulate&lt;br&gt;(FP16 activations)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#FDF1DC;strokeColor=#C08A2B;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="770" y="310" width="220" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="f4" value="Accumulator" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#FDF1DC;strokeColor=#C08A2B;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1030" y="310" width="220" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="f5" value="LUT / FF / DSP / BRAM,&lt;br&gt;f_max&lt;br&gt;(Vivado post-route)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#FDF1DC;strokeColor=#C08A2B;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1290" y="310" width="220" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="p1" value="Real model weights&lt;br&gt;(GPT-2 small,&lt;br&gt;TinyLlama-1.1B)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#E6F3E6;strokeColor=#5A9A5A;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="250" y="530" width="220" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="p2" value="Quantizers&lt;br&gt;INT4 | NF4 | MXFP4&lt;br&gt;(round-to-nearest)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#E6F3E6;strokeColor=#5A9A5A;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="510" y="530" width="220" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="p3" value="Error metrics&lt;br&gt;(relative error, SQNR,&lt;br&gt;perplexity)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#E6F3E6;strokeColor=#5A9A5A;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="770" y="530" width="220" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="p5" value="Accuracy vs.&lt;br&gt;hardware-cost chart" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;fillColor=#EDE4F5;strokeColor=#7A56A3;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1290" y="530" width="220" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" value="" style="endArrow=block;html=1;rounded=0;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="c1" target="c2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="" style="endArrow=block;html=1;rounded=0;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="c2" target="c3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="" style="endArrow=block;html=1;rounded=0;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="c3" target="c4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="" style="endArrow=block;html=1;rounded=0;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="c4" target="c5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="" style="endArrow=block;html=1;rounded=0;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="f1" target="f2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="" style="endArrow=block;html=1;rounded=0;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="f2" target="f3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="" style="endArrow=block;html=1;rounded=0;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="f3" target="f4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="" style="endArrow=block;html=1;rounded=0;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="f4" target="f5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="" style="endArrow=block;html=1;rounded=0;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="p1" target="p2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" value="" style="endArrow=block;html=1;rounded=0;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="p2" target="p3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" value="accuracy" style="endArrow=block;html=1;rounded=0;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="p3" target="p5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" value="golden test vectors&lt;br&gt;(same quantizers)" style="endArrow=block;html=1;rounded=0;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="p2" target="f2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" value="cost" style="endArrow=block;html=1;rounded=0;strokeWidth=2;fontSize=11;" edge="1" parent="1" source="f5" target="p5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

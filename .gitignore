@@ -45,3 +45,7 @@ results/processed/*.pdf
 .vscode/
 .idea/
 .DS_Store
+
+
+# Test Compilation Files
+*.gch

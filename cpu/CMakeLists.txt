@@ -38,3 +38,8 @@ endif()
 # Record build config in the binary so results can be traced back to flags.
 target_compile_definitions(gemv_bench PRIVATE
   BB_BUILD_FLAGS="${CMAKE_CXX_FLAGS_RELEASE} native=${BB_NATIVE}")
+
+# Unit tests (run with ctest)
+enable_testing()
+add_executable(test_int4 decode/test_int4.cpp)
+add_test(NAME int4_decode COMMAND test_int4)

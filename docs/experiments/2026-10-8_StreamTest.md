@@ -11,7 +11,7 @@
 | Power / governor / turbo | unknown / not exposed in WSL2 / not exposed in WSL2 |
 | Build config | gcc -O3 -march=native -fopenmp -DSTREAM_ARRAY_SIZE=40000000 -DNTIMES=20 |
 | Command(s) | cpu/stream/run_stream.sh (OMP_NUM_THREADS=1 and 8) |
-| Output file(s) | results/stream.csv |
+| Output file(s) | results/raw/stream.csv |
 
 ## Question / hypothesis
 I want to measure the peak DRAM bandwidth (STREAM Triad) so we can have a bandwidth ceiling that we can use as the Roofline y-intercept (baseline)

@@ -43,3 +43,5 @@ target_compile_definitions(gemv_bench PRIVATE
 enable_testing()
 add_executable(test_int4 decode/test_int4.cpp)
 add_test(NAME int4_decode COMMAND test_int4)
+add_executable(test_mxfp4 decode/test_mxfp4.cpp)
+add_test(NAME mxfp4_ecode COMMAND test_mxfp4)

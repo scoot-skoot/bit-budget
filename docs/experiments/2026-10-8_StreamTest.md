@@ -1,12 +1,10 @@
-# Experiment log — <short title>
-
 # Experiment log — STREAM bandwidth baseline (WSL2)
 
 | Field | Value |
 |---|---|
 | Date / time (CT) | 2026-10-08, 3:06 PM CT |
 | Who ran it | David Ajao |
-| Git commit | <output of git rev-parse --short HEAD> |
+| Git commit | 9e4cde4 |
 | Machine | LAPTOP-N86H2CHB, Intel Core i5-10300H @ 2.50 GHz, WSL2 |
 | Power / governor / turbo | unknown / not exposed in WSL2 / not exposed in WSL2 |
 | Build config | gcc -O3 -march=native -fopenmp -DSTREAM_ARRAY_SIZE=40000000 -DNTIMES=20 |
@@ -32,7 +30,7 @@ timestamp,host,cpu_model,threads,array_elems,copy_gbps,scale_gbps,add_gbps,triad
 16.2 GB/s @ 8 threads
 
 ## Observations / surprises
-The triad test displays a lower memory bandwidth when more threads are involved, which is suprising as one would expect the numerous threads to make far more memory requests keeping the pipeline more full.
+The triad test displays a lower memory bandwidth when more threads are involved, which is surprising as one would expect the numerous threads to make far more memory requests keeping the pipeline more full.
 This may indicate that the default configuration of the STREAM test is not optimal.
 It is possible the OpenMP threads keep bouncing which could create cache thrashing and be the cause of the lower the bandwidth
 
@@ -42,7 +40,7 @@ export OMP_PLACES=cores
 export OMP_PROC_BIND=spread
 
 ## Next step
-It might make sense to rerun the thread and get the baseline running, so our future kernel tests are not influenced by these issues
+It might make sense to rerun the test and get the baseline running, so our future kernel tests are not influenced by these issues
 
 We just need to set the cores and spread, and rerun the tests for 1 and 8 thread.
 We will use whatever Triad is higher as our Roofline bandwidth.

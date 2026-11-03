@@ -67,7 +67,7 @@ int main()
     }
 
     std::cout
-        << "INT4 C simulaton: "
+        << "\nINT4 C simulaton: "
         << (failures == 0 ? "PASS" : "FAIL")
         << '\n'
         << "Max error: " << max_error

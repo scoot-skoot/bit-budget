@@ -1,5 +1,4 @@
 #include <cstdint>
-#include <cstdio>
 #include <cmath>
 #include <iostream>
 #include <algorithm>
@@ -16,10 +15,6 @@ int main()
 
     float scale = 0.5f;
     
-    // Representative Inputs
-    in[0] = 0x70;
-    in[1] = 0x8F;
-    in[2] = 0xF7;
 
     // All 16 possible INT4 encodings
     const uint8_t pattern[8] = {
@@ -27,7 +22,7 @@ int main()
         0x98, 0xBA, 0xDC, 0xFE
     };
 
-    // Independetly calculated expected values
+    // Independently calculated expected values
     const float expected_pattern[16] = {
         0.0f, 0.5f, 1.0f, 1.5f,
         2.0f, 2.5f, 3.0f, 3.5f,
@@ -47,7 +42,7 @@ int main()
 
     for (int i{0}; i < 64; ++i)
     {
-        // Expected pattern repeats everu 16 outputs
+        // Expected pattern repeats every 16 outputs
         float expected = expected_pattern[i % 16];
 
         float error = std::fabs(out[i] - expected);
@@ -58,7 +53,7 @@ int main()
         {
             std::cerr
                 << "Mismatch at index " << i 
-                << ": ex[ected " << expected <<
+                << ": expected " << expected <<
                 ", got " << out[i]
                 << '\n';
 
@@ -67,7 +62,7 @@ int main()
     }
 
     std::cout
-        << "\nINT4 C simulaton: "
+        << "\nINT4 C simulation: "
         << (failures == 0 ? "PASS" : "FAIL")
         << '\n'
         << "Max error: " << max_error

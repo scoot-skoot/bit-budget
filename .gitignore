@@ -49,3 +49,4 @@ results/processed/*.pdf
 
 # Test Compilation Files
 *.gch
+int4_tb

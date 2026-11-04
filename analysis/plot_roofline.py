@@ -4,14 +4,14 @@
 Reads:
   * one or more GEMV result CSVs (harness format:
     timestamp,kernel,precision,M,N,threads,median_ns,min_ns,max_ns,gflops,gbps)
-  * results/stream.csv (memory roof: Triad GB/s)
+  * results/raw/stream.csv (memory roof: Triad GB/s)
 
 Arithmetic intensity (AI) of each point = gflops / gbps (FLOPs per byte of the
 compulsory-traffic model in the harness, i.e. "DRAM AI", not measured traffic).
 
 Usage:
   python analysis/plot_roofline.py results/raw/gemv_*.csv \
-      --stream results/stream.csv --peak-gflops 100 --threads 1 \
+      --stream results/raw/stream.csv --peak-gflops 80 --threads 1 \n      --peak-note "1 core x 2.5 GHz base x 32 FLOP/cycle" \
       -o results/processed/roofline.png
 
 --peak-gflops is a PLACEHOLDER compute roof until we measure/calculate it
@@ -67,10 +67,12 @@ def memory_roof(stream_csv: str, threads: int, override: float | None) -> float:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("results", nargs="+", help="result CSV(s) or glob(s)")
-    ap.add_argument("--stream", default="results/stream.csv", help="STREAM CSV (triad_gbps column)")
+    ap.add_argument("--stream", default="results/raw/stream.csv", help="STREAM CSV (triad_gbps column)")
     ap.add_argument("--bw-gbps", type=float, default=None, help="override memory roof (GB/s)")
     ap.add_argument("--peak-gflops", type=float, default=100.0,
                     help="compute roof in GFLOP/s (PLACEHOLDER until measured)")
+    ap.add_argument("--peak-note", default="placeholder",
+                    help="where the compute roof comes from, shown in the legend")
     ap.add_argument("--threads", type=int, default=1, help="which STREAM thread count to use as the roof")
     ap.add_argument("-o", "--out", default="results/processed/roofline.png")
     ap.add_argument("--title", default="GEMV Roofline (Team Bit Budget)")
@@ -89,7 +91,7 @@ def main() -> None:
 
     fig, ax = plt.subplots(figsize=(7, 5), dpi=130)
     ax.loglog(ai, roof, "k-", lw=2, label=f"Roofline: {bw:.1f} GB/s (STREAM Triad, {args.threads}T), "
-                                          f"{peak:.0f} GFLOP/s (placeholder)")
+                                          f"{peak:.0f} GFLOP/s ({args.peak_note})")
     ax.axvline(ridge, color="gray", ls=":", lw=1)
     ax.text(ridge, peak * 1.1, f"ridge {ridge:.2f} FLOP/B", ha="center", fontsize=8, color="gray")
 
@@ -105,7 +107,8 @@ def main() -> None:
     ax.set_ylabel("Performance (GFLOP/s)")
     ax.set_title(args.title)
     ax.grid(True, which="both", alpha=0.3)
-    ax.legend(fontsize=7, loc="upper left")
+    ax.set_ylim(top=peak * 3)  # room for the ridge label above the flat roof
+    ax.legend(fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.14), frameon=False)
     fig.tight_layout()
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

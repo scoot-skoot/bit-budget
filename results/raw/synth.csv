@@ -1,0 +1,4 @@
+timestamp,git_commit,design,format,stage,part,target_clock_ns,est_clock_ns,fmax_est_mhz,timing_met,latency_best,latency_worst,interval_min,LUT,FF,DSP,BRAM_18K,source_file
+2026-11-03T19:11:04-06:00,2c7cfd2,vector_add,fp32,hello,xc7z020-clg400-1,10.0,7.256,137.82,True,70,70,64,481,293,2,0,fpga/hls/hello/csynth.xml
+2026-11-03T19:11:06-06:00,93c0922,fp16_mac,fp16,baseline,xc7z020-clg400-1,10.0,6.865,145.67,True,454,454,459,290,303,4,0,fpga/hls/fp16_mac/csynth.xml
+2026-11-03T19:11:07-06:00,09628a9,int4_decode,int4,decode,xc7z020-clg400-1,10.0,6.413,155.93,True,76,76,64,574,450,3,0,results/raw/int4_decode_csynth.xml

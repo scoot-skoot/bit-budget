@@ -3,18 +3,12 @@
 #include <iostream>
 #include <algorithm>
 
-
-#include "../../../cpu/decode/int4.hpp"
 #include "int4_decode.hpp"
-
 
 int main()
 {
     uint8_t in[32] = {};
     float out[64] = {};
-
-    float scale = 0.5f;
-    
 
     // All 16 possible INT4 encodings
     const uint8_t pattern[8] = {
@@ -22,42 +16,57 @@ int main()
         0x98, 0xBA, 0xDC, 0xFE
     };
 
-    // Independently calculated expected values
-    const float expected_pattern[16] = {
-        0.0f, 0.5f, 1.0f, 1.5f,
-        2.0f, 2.5f, 3.0f, 3.5f,
-        -4.0f, -3.5f, -3.0f, -2.5f, -2.0f, -1.5f, -1.0f, -0.5f
+    // Independent reference values (before scaling)
+    const int expected_values[16] = {
+         0,  1,  2,  3,
+         4,  5,  6,  7,
+        -8, -7, -6, -5,
+        -4, -3, -2, -1
     };
 
-    for (int i{0}; i < 32; ++i)
+    const float scales[] = {
+        0.5f,
+        0.37f,
+        0.0f
+    };
+
+    // Initialize packed input bytes
+    for (int i = 0; i < 32; ++i)
     {
         in[i] = pattern[i % 8];
     }
 
-    // Execute the HLS kernel
-    int4_decode(in, scale, out);
+    int failures = 0;
+    float max_error = 0.0f;
 
-    int failures{0};
-    float max_error{0.0f};
-
-    for (int i{0}; i < 64; ++i)
+    // Test every scale
+    for (float scale : scales)
     {
-        // Expected pattern repeats every 16 outputs
-        float expected = expected_pattern[i % 16];
+        // Execute HLS kernel
+        int4_decode(in, scale, out);
 
-        float error = std::fabs(out[i] - expected);
-
-        max_error = std::max(max_error, error);
-
-        if (error != 0.0f)
+        // Verify all outputs
+        for (int i = 0; i < 64; ++i)
         {
-            std::cerr
-                << "Mismatch at index " << i 
-                << ": expected " << expected <<
-                ", got " << out[i]
-                << '\n';
+            float expected =
+                expected_values[i % 16] * scale;
 
-            ++failures;
+            float error =
+                std::fabs(out[i] - expected);
+
+            max_error = std::max(max_error, error);
+
+            if (error > 1e-6f)
+            {
+                std::cerr
+                    << "Mismatch at scale " << scale
+                    << ", index " << i
+                    << ": expected " << expected
+                    << ", got " << out[i]
+                    << '\n';
+
+                ++failures;
+            }
         }
     }
 
@@ -69,5 +78,4 @@ int main()
         << '\n';
 
     return failures == 0 ? 0 : 1;
-
 }

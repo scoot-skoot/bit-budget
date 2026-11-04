@@ -14,7 +14,6 @@ void int4_decode(const uint8_t in[32], float scale, float out[64])
     #pragma HLS INTERFACE mode=s_axilite port=return
     #pragma HLS INTERFACE mode=bram port=in
     #pragma HLS INTERFACE mode=bram port=out
-    #pragma HLS ARRAY_PARTITION variable=in type=cyclic factor=2
     #pragma HLS INTERFACE mode=s_axilite port=scale
 
     decode_loop:

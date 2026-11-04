@@ -3,7 +3,7 @@
 
 void int4_decode(
     const uint8_t in[32],
-    float sclae,
+    float scale,
     float out[64]
 );
 

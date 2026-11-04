@@ -1,5 +1,6 @@
 #include "gemv_fp16.hpp"
 #include <cmath>
+#include <algorithm>
 #include <iostream>
 
 int main()
@@ -71,7 +72,7 @@ int main()
     gemv_fp16(weights, x, result);
 
     float error = std::fabs(result - expected);
-    max_error = std::max(error, error);
+    max_error = std::max(max_error, error);
 
     if (error > TOLERANCE)
     {

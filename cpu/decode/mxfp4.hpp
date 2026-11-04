@@ -1,10 +1,12 @@
+#pragma once
+
 #include <cstdint>
 #include <cmath>
 
 
 // Takes the low 4 bits.
-// The magnitudde of the code is code &0x7
-// Indexes {0, 0.5, 1, 1.5, 2, 3, 4, 5}
+// The magnitude of the code is code &0x7
+// Indexes {0, 0.5, 1, 1.5, 2, 3, 4, 6}
 // If code & 0x8 is set, negate it
 inline float e2m1_to_float(uint8_t code)
 {
@@ -16,7 +18,7 @@ inline float e2m1_to_float(uint8_t code)
     };
 
     code &= 0x0F;
-   float magnitude = values[code & 0x07]; // 0, 1, 2 bits
+    float magnitude = values[code & 0x07]; // 0, 1, 2 bits
 
     // Check sign bit
     if (code & 0x08)
@@ -41,8 +43,11 @@ inline float dequant_mxfp4(uint8_t byte, int idx, uint8_t e8m0)
     uint8_t nibble = (byte >> (4 *idx)) & 0x0F;
     
     float value = e2m1_to_float(nibble);
-
+    
+    // e8m0 == 0 gives us 2 ^ -127 (Decodes normally)
     float scale = std::ldexp(1.0f, static_cast<int>(e8m0) - 127);
 
     return value * scale;
 }
+
+

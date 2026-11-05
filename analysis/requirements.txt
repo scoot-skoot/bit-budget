@@ -1,4 +1,10 @@
 numpy>=1.26
 pandas>=2.1
 matplotlib>=3.8
-# Week 3+ (accuracy work): torch (CPU), transformers, safetensors - add when needed.
+# Accuracy work (analysis/accuracy/). Install torch's CPU wheel first:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch>=2.4
+transformers>=4.45
+safetensors>=0.4
+huggingface_hub>=0.25
+pyarrow>=15

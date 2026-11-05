@@ -1,0 +1,5 @@
+xml,format,stage,source_commit,notes
+results/raw/hls/vector_add_csynth.xml,fp32,hello,2c7cfd2,HLS hello world; not part of the comparison
+results/raw/hls/fp16_mac_csynth.xml,fp16,baseline,93c0922,64-elem FP16 dot product; half accumulator; II=7 from hadd dependency
+results/raw/hls/int4_decode_csynth.xml,int4,decode,a472876,PR #8: 64 weights; g=32 two FP16 scales; FP16 out
+results/raw/hls/gemv_fp16_csynth.xml,fp16,baseline,c9312ac,PR #9: FP32 accumulator forced to II=1; misses timing; not usable yet

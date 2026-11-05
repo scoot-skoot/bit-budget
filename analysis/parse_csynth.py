@@ -1,51 +1,59 @@
 #!/usr/bin/env python3
-"""parse_csynth.py - turn Vitis HLS csynth.xml reports into rows of results/raw/synth.csv.
+"""parse_csynth.py - turn Vitis HLS csynth.xml reports into results/raw/synth.csv.
 
-One row per report. The XML does not know which weight format or stage a design is, so
-pass those with --format and --stage (they apply to every file in that call).
+The XML does not say which weight format or stage a design is, or which commit it was
+built from, so that comes from a manifest (one row per report):
+
+    results/raw/hls/manifest.csv
+    xml,format,stage,source_commit,notes
+    results/raw/hls/int4_decode_csynth.xml,int4,decode,a472876,g=32 two FP16 scales
 
 Usage (from the repo root):
-  python analysis/parse_csynth.py fpga/hls/fp16_mac/csynth.xml --format fp16 --stage baseline
-  python analysis/parse_csynth.py results/raw/int4_decode_csynth.xml --format int4 --stage decode
-  python analysis/parse_csynth.py a.xml b.xml --format int4 --stage decode -o results/raw/synth.csv
+  # Rebuild synth.csv from scratch (the normal way; same input -> same output)
+  python analysis/parse_csynth.py --manifest results/raw/hls/manifest.csv
 
-Appends to the output CSV, writing the header first if the file is new.
+  # Quick look at one report without touching any CSV
+  python analysis/parse_csynth.py results/raw/hls/int4_decode_csynth.xml --format int4 --stage decode --dry-run
+
+Reports are copied into results/raw/hls/<top>_csynth.xml by each design's run_hls.tcl.
+Rows where the HLS clock estimate misses the target get timing_met=False and a warning;
+plots should leave those out.
 """
 from __future__ import annotations
 
 import argparse
 import csv
-import subprocess
 import sys
 import xml.etree.ElementTree as ET
-from datetime import datetime
 from pathlib import Path
 
 COLUMNS = [
-    "timestamp", "git_commit", "design", "format", "stage", "part",
-    "target_clock_ns", "est_clock_ns", "fmax_est_mhz", "timing_met",
-    "latency_best", "latency_worst", "interval_min",
-    "LUT", "FF", "DSP", "BRAM_18K", "source_file",
+    "design", "format", "stage", "source_commit", "hls_version", "part",
+    "target_clock_ns", "clock_uncertainty_ns", "est_clock_ns", "fmax_est_mhz", "timing_met",
+    "latency_best", "latency_worst", "interval_min", "loop_ii", "max_loop_ii",
+    "LUT", "FF", "DSP", "BRAM_18K", "source_file", "notes",
 ]
+MANIFEST_COLUMNS = ["xml", "format", "stage", "source_commit", "notes"]
 
 
-def git_commit() -> str:
-    try:
-        out = subprocess.run(["git", "rev-parse", "--short", "HEAD"],
-                             capture_output=True, text=True, check=True)
-        return out.stdout.strip()
-    except (OSError, subprocess.CalledProcessError):
-        return "unknown"
-
-
-def required(root: ET.Element, path: str, src: Path) -> str:
+def _text(root: ET.Element, path: str, src: Path, required: bool = True) -> str:
     text = root.findtext(path)
     if text is None or not text.strip():
-        raise ValueError(f"{src}: missing <{path}> (is this a csynth.xml?)")
+        if required:
+            raise ValueError(f"{src}: missing <{path}> (is this a csynth.xml?)")
+        return ""
     return text.strip()
 
 
-def parse_report(path: Path, fmt: str, stage: str, commit: str) -> dict:
+def _int(value: str) -> int | str:
+    """Latency/II fields are '-' or 'undef' when HLS can't compute them; keep those as text."""
+    try:
+        return int(value)
+    except ValueError:
+        return value
+
+
+def parse_report(path: Path, fmt: str, stage: str, commit: str = "", notes: str = "") -> dict:
     root = ET.parse(path).getroot()
     res = root.find("./AreaEstimates/Resources")
     if res is None:
@@ -55,66 +63,115 @@ def parse_report(path: Path, fmt: str, stage: str, commit: str) -> dict:
     if dsp is None:
         raise ValueError(f"{path}: no DSP or DSP48E field")
 
-    target = float(required(root, "./UserAssignments/TargetClockPeriod", path))
-    est = float(required(root, "./PerformanceEstimates/SummaryOfTimingAnalysis/EstimatedClockPeriod", path))
+    target = float(_text(root, "./UserAssignments/TargetClockPeriod", path))
+    est = float(_text(root, "./PerformanceEstimates/SummaryOfTimingAnalysis/EstimatedClockPeriod", path))
     lat = "./PerformanceEstimates/SummaryOfOverallLatency/"
+
+    # One entry per top-level loop: name=achieved II (II is only reported for pipelined loops).
+    loops = root.find("./PerformanceEstimates/SummaryOfLoopLatency")
+    loop_ii = {}
+    if loops is not None:
+        for loop in loops:
+            ii = loop.findtext("PipelineII")
+            if ii and ii.strip() not in ("", "-"):
+                loop_ii[loop.tag] = _int(ii.strip())
+    numeric_ii = [v for v in loop_ii.values() if isinstance(v, int)]
+
     return {
-        "timestamp": datetime.now().astimezone().isoformat(timespec="seconds"),
-        "git_commit": commit,
-        "design": required(root, "./UserAssignments/TopModelName", path),
+        "design": _text(root, "./UserAssignments/TopModelName", path),
         "format": fmt,
         "stage": stage,
-        "part": required(root, "./UserAssignments/Part", path),
+        "source_commit": commit,
+        "hls_version": _text(root, "./ReportVersion/Version", path, required=False),
+        "part": _text(root, "./UserAssignments/Part", path),
         "target_clock_ns": target,
+        "clock_uncertainty_ns": _text(root, "./UserAssignments/ClockUncertainty", path, required=False),
         "est_clock_ns": est,
         "fmax_est_mhz": round(1000.0 / est, 2),
         "timing_met": est <= target,
-        "latency_best": required(root, lat + "Best-caseLatency", path),
-        "latency_worst": required(root, lat + "Worst-caseLatency", path),
-        "interval_min": required(root, lat + "Interval-min", path),
-        "LUT": res.findtext("LUT"),
-        "FF": res.findtext("FF"),
-        "DSP": dsp,
-        "BRAM_18K": res.findtext("BRAM_18K"),
+        "latency_best": _int(_text(root, lat + "Best-caseLatency", path)),
+        "latency_worst": _int(_text(root, lat + "Worst-caseLatency", path)),
+        "interval_min": _int(_text(root, lat + "Interval-min", path)),
+        "loop_ii": ";".join(f"{k}={v}" for k, v in loop_ii.items()),
+        "max_loop_ii": max(numeric_ii) if numeric_ii else "",
+        "LUT": int(res.findtext("LUT")),
+        "FF": int(res.findtext("FF")),
+        "DSP": int(dsp),
+        "BRAM_18K": int(res.findtext("BRAM_18K")),
         "source_file": path.as_posix(),
+        "notes": notes,
     }
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("xml", nargs="+", type=Path, help="csynth.xml report(s)")
-    ap.add_argument("--format", required=True, help="weight format, e.g. fp16, int4, mxfp4")
-    ap.add_argument("--stage", required=True, help="e.g. baseline, decode, unit")
-    ap.add_argument("--commit", default=None,
-                    help="commit the report was built from (default: git rev-parse --short HEAD)")
-    ap.add_argument("-o", "--out", type=Path, default=Path("results/raw/synth.csv"))
-    args = ap.parse_args()
+def read_manifest(path: Path) -> list[dict]:
+    with path.open(newline="") as f:
+        rows = list(csv.DictReader(f))
+    if not rows:
+        raise ValueError(f"{path}: manifest is empty")
+    missing = [c for c in ("xml", "format", "stage") if c not in rows[0]]
+    if missing:
+        raise ValueError(f"{path}: manifest is missing column(s) {missing}; expected {MANIFEST_COLUMNS}")
+    return rows
 
-    commit = args.commit or git_commit()
-    rows = []
-    for path in args.xml:
-        if not path.is_file():
-            print(f"error: {path} not found", file=sys.stderr)
-            return 1
-        try:
-            rows.append(parse_report(path, args.format, args.stage, commit))
-        except (ET.ParseError, ValueError) as exc:
-            print(f"error: {exc}", file=sys.stderr)
-            return 1
 
-    new_file = not args.out.exists()
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    with args.out.open("a", newline="") as f:
+def write_csv(rows: list[dict], out: Path) -> None:
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=COLUMNS)
-        if new_file:
-            writer.writeheader()
+        writer.writeheader()
         writer.writerows(rows)
 
+
+def summarize(r: dict) -> str:
+    return (f"{r['design']:<14} {r['format']:<6} {r['stage']:<9} LUT={r['LUT']:>5} FF={r['FF']:>5} "
+            f"DSP={r['DSP']:>3} BRAM={r['BRAM_18K']:>3} est={r['est_clock_ns']}ns "
+            f"lat={r['latency_worst']} II={r['max_loop_ii'] or '-'} timing_met={r['timing_met']}")
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("xml", nargs="*", type=Path, help="csynth.xml report(s) (single-report mode)")
+    ap.add_argument("--manifest", type=Path, help="CSV listing every report; rebuilds --out from scratch")
+    ap.add_argument("--format", help="weight format for single-report mode, e.g. fp16, int4, mxfp4")
+    ap.add_argument("--stage", help="for single-report mode, e.g. baseline, decode, unit")
+    ap.add_argument("--commit", default="", help="source commit for single-report mode")
+    ap.add_argument("--dry-run", action="store_true", help="print rows, write nothing")
+    ap.add_argument("-o", "--out", type=Path, default=Path("results/raw/synth.csv"))
+    args = ap.parse_args(argv)
+
+    if bool(args.manifest) == bool(args.xml):
+        ap.error("give either --manifest or one or more xml files")
+
+    try:
+        if args.manifest:
+            jobs = [(Path(m["xml"]), m["format"], m["stage"], m.get("source_commit", ""), m.get("notes", ""))
+                    for m in read_manifest(args.manifest)]
+        else:
+            if not (args.format and args.stage):
+                ap.error("--format and --stage are required with xml files")
+            if not args.dry_run:
+                ap.error("single-report mode only previews (--dry-run); add the report to the manifest to keep it")
+            jobs = [(p, args.format, args.stage, args.commit, "") for p in args.xml]
+
+        rows = []
+        for path, fmt, stage, commit, notes in jobs:
+            if not path.is_file():
+                raise ValueError(f"{path} not found")
+            rows.append(parse_report(path, fmt, stage, commit, notes))
+    except (ET.ParseError, ValueError, OSError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+
     for r in rows:
-        print(f"{r['design']:<14} {r['format']:<6} {r['stage']:<9} LUT={r['LUT']:>5} FF={r['FF']:>5} "
-              f"DSP={r['DSP']:>3} BRAM={r['BRAM_18K']:>3} est={r['est_clock_ns']}ns "
-              f"lat={r['latency_worst']} timing_met={r['timing_met']}")
-    print(f"appended {len(rows)} row(s) to {args.out}")
+        print(summarize(r))
+        if not r["timing_met"]:
+            print(f"  WARNING: {r['design']} misses timing ({r['est_clock_ns']} ns > "
+                  f"{r['target_clock_ns']} ns target); leave it out of cost plots", file=sys.stderr)
+
+    if args.dry_run:
+        return 0
+    write_csv(rows, args.out)
+    print(f"wrote {len(rows)} row(s) to {args.out}")
     return 0
 
 

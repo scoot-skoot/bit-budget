@@ -7,8 +7,8 @@
 
 int main()
 {
-    uint8_t in[32] = {};
-    float out[64] = {};
+    uint8_t in[INT4_BYTES] = {};
+    fp16_t out[INT4_N] = {};
 
     // All 16 possible INT4 encodings
     const uint8_t pattern[8] = {
@@ -24,14 +24,15 @@ int main()
         -4, -3, -2, -1
     };
 
-    const float scales[] = {
-        0.5f,
-        0.37f,
-        0.0f
+    // Cover 0.5, 0.37, and 0 across both groups (different scale per group).
+    const fp16_t scale_cases[][INT4_NUM_SCALES] = {
+        { static_cast<fp16_t>(0.5f),  static_cast<fp16_t>(0.37f) },
+        { static_cast<fp16_t>(0.37f), static_cast<fp16_t>(0.0f)  },
+        { static_cast<fp16_t>(0.0f),  static_cast<fp16_t>(0.5f)  },
     };
 
     // Initialize packed input bytes
-    for (int i = 0; i < 32; ++i)
+    for (int i = 0; i < INT4_BYTES; ++i)
     {
         in[i] = pattern[i % 8];
     }
@@ -39,30 +40,36 @@ int main()
     int failures = 0;
     float max_error = 0.0f;
 
-    // Test every scale
-    for (float scale : scales)
+    // FP16 relative tolerance (~1e-3); also allow a small absolute floor for zeros.
+    constexpr float REL_TOL = 1e-3f;
+    constexpr float ABS_TOL = 1e-3f;
+
+    for (const auto& scales : scale_cases)
     {
-        // Execute HLS kernel
-        int4_decode(in, scale, out);
+        int4_decode(in, scales, out);
 
-        // Verify all outputs
-        for (int i = 0; i < 64; ++i)
+        for (int i = 0; i < INT4_N; ++i)
         {
+            int group = i / INT4_GROUP;
             float expected =
-                expected_values[i % 16] * scale;
-
-            float error =
-                std::fabs(out[i] - expected);
+                expected_values[i % 16] * static_cast<float>(scales[group]);
+            float got = static_cast<float>(out[i]);
+            float error = std::fabs(got - expected);
 
             max_error = std::max(max_error, error);
 
-            if (error > 1e-6f)
+            float denom = std::max(std::fabs(expected), ABS_TOL);
+            float rel = error / denom;
+
+            if (rel > REL_TOL)
             {
                 std::cerr
-                    << "Mismatch at scale " << scale
+                    << "Mismatch at scales ["
+                    << static_cast<float>(scales[0]) << ", "
+                    << static_cast<float>(scales[1]) << "]"
                     << ", index " << i
                     << ": expected " << expected
-                    << ", got " << out[i]
+                    << ", got " << got
                     << '\n';
 
                 ++failures;

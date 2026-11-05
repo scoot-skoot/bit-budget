@@ -15,8 +15,8 @@ One HLS unit per weight format. Each unit = **decode stage** (4-bit weight → F
 
 ## Rules (from the proposal, §4.2)
 - Decode stage synthesized **alone and inside the unit**, so its cost is reported separately from the MAC (otherwise the big FP16 MAC hides format differences; see `docs/decisions.md` D-001).
-- Same lanes P (sweep 8/16/32), same target clock (start 150 MHz), same accumulator format.
-- Target part: xc7z020 (PYNQ-Z2 / Zybo Z7-20 class); add the lab board's part if different.
+- Same lanes P (sweep 8/16/32), same target clock (10 ns / 100 MHz), same accumulator format.
+- Target part: xc7z020clg400-1 (PYNQ-Z2 / Zybo Z7-20 class); add the lab board's part if different.
 - Resources/f_max from Vivado post-place-and-route (out-of-context), not only HLS estimates.
 - C-sim must be bit-exact against the Python golden vectors from `analysis/accuracy/`.
 - Report bits/weight including scales: INT4 g32 + FP16 = 4.5; NF4 g64 + FP16 = 4.25; MXFP4 g32 + E8M0 = 4.25.

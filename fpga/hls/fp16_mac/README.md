@@ -42,6 +42,8 @@ Breakdown: the FP16 adder (`hadd`) is 2 DSP, 145 FF, 108 LUT; the FP16 multiplie
   (6-cycle `hadd`), so 64 iterations take about 7 x 64 cycles. That is the loop-carried
   dependency the task sheet predicted. Fixing it (partial sums, adder tree) would change the
   baseline, so it is left as written.
-- The INT4 decode kernel (PR #8) uses `float` for the scale and outputs, so its multiplier
-  is an FP32 `fmul` (3 DSP, 321 LUT), larger than this whole FP16 MAC. For a fair decode-cost
-  comparison both should use the same type.
+- The INT4 decode kernel (PR #8) first used `float` for the scale and outputs (an FP32 `fmul`,
+  3 DSP, 321 LUT). The merged version uses FP16 like this baseline (one `hmul`; 225 LUT, 2 DSP),
+  so the two are now the same datatype.
+- PR #9 (`gemv_fp16`) is a second FP16 baseline with a float accumulator; as of 0f87c0b it misses
+  timing (II = 1 on a 32-bit float add). We should keep one baseline.

@@ -52,3 +52,6 @@ results/processed/*.pdf
 int4_tb
 
 
+
+# vitis-run writes its logs here when run from the repo root
+/logs/

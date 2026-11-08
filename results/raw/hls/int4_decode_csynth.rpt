@@ -1,0 +1,214 @@
+
+
+================================================================
+== Vitis HLS Report for 'int4_decode'
+================================================================
+* Date:           Wed Nov  4 19:12:29 2026
+
+* Version:        2026.1 (Build 6493734 on Jun 16 2026)
+* Project:        proj_int4
+* Solution:       solution1 (Vivado IP Flow Target)
+* Product family: zynq
+* Target device:  xc7z020-clg400-1
+
+
+================================================================
+== Performance Estimates
+================================================================
++ Timing: 
+    * Summary: 
+    +--------+----------+----------+------------+
+    |  Clock |  Target  | Estimated| Uncertainty|
+    +--------+----------+----------+------------+
+    |ap_clk  |  10.00 ns|  6.865 ns|     2.70 ns|
+    +--------+----------+----------+------------+
+
++ Latency: 
+    * Summary: 
+    +---------+---------+----------+----------+-----+-----+-----------------------------------------+
+    |  Latency (cycles) |  Latency (absolute) |  Interval |                 Pipeline                |
+    |   min   |   max   |    min   |    max   | min | max |                   Type                  |
+    +---------+---------+----------+----------+-----+-----+-----------------------------------------+
+    |       78|       78|  0.780 us|  0.780 us|   64|   64|  loop auto-rewind stp (delay=0 cycle(s))|
+    +---------+---------+----------+----------+-----+-----+-----------------------------------------+
+
+    + Detail: 
+        * Instance: 
+        N/A
+
+        * Loop: 
+        +---------------+---------+---------+----------+-----------+-----------+------+----------+
+        |               |  Latency (cycles) | Iteration|  Initiation Interval  | Trip |          |
+        |   Loop Name   |   min   |   max   |  Latency |  achieved |   target  | Count| Pipelined|
+        +---------------+---------+---------+----------+-----------+-----------+------+----------+
+        |- decode_loop  |       76|       76|        14|          1|          1|    64|       yes|
+        +---------------+---------+---------+----------+-----------+-----------+------+----------+
+
+
+
+================================================================
+== Utilization Estimates
+================================================================
+* Summary: 
++-----------------+---------+-----+--------+-------+-----+
+|       Name      | BRAM_18K| DSP |   FF   |  LUT  | URAM|
++-----------------+---------+-----+--------+-------+-----+
+|DSP              |        -|    -|       -|      -|    -|
+|Expression       |        -|    -|       0|     49|    -|
+|FIFO             |        -|    -|       -|      -|    -|
+|Instance         |        0|    2|     127|     76|    -|
+|Memory           |        -|    -|       -|      -|    -|
+|Multiplexer      |        -|    -|       0|     36|    -|
+|Register         |        -|    -|     237|     64|    -|
++-----------------+---------+-----+--------+-------+-----+
+|Total            |        0|    2|     364|    225|    0|
++-----------------+---------+-----+--------+-------+-----+
+|Available        |      280|  220|  106400|  53200|    0|
++-----------------+---------+-----+--------+-------+-----+
+|Utilization (%)  |        0|   ~0|      ~0|     ~0|    0|
++-----------------+---------+-----+--------+-------+-----+
+
++ Detail: 
+    * Instance: 
+    +----------------------------------+-------------------------------+---------+----+----+----+-----+
+    |             Instance             |             Module            | BRAM_18K| DSP| FF | LUT| URAM|
+    +----------------------------------+-------------------------------+---------+----+----+----+-----+
+    |control_s_axi_U                   |control_s_axi                  |        0|   0|  36|  40|    0|
+    |hmul_16ns_16ns_16_4_max_dsp_1_U3  |hmul_16ns_16ns_16_4_max_dsp_1  |        0|   2|  91|  36|    0|
+    |sitofp_32s_32_6_no_dsp_1_U1       |sitofp_32s_32_6_no_dsp_1       |        0|   0|   0|   0|    0|
+    |sptohp_32ns_16_2_no_dsp_1_U2      |sptohp_32ns_16_2_no_dsp_1      |        0|   0|   0|   0|    0|
+    +----------------------------------+-------------------------------+---------+----+----+----+-----+
+    |Total                             |                               |        0|   2| 127|  76|    0|
+    +----------------------------------+-------------------------------+---------+----+----+----+-----+
+
+    * DSP: 
+    N/A
+
+    * Memory: 
+    N/A
+
+    * FIFO: 
+    N/A
+
+    * Expression: 
+    +---------------------+----------+----+---+----+------------+------------+
+    |    Variable Name    | Operation| DSP| FF| LUT| Bitwidth P0| Bitwidth P1|
+    +---------------------+----------+----+---+----+------------+------------+
+    |i_3_fu_153_p2        |         +|   0|  0|  14|           6|           1|
+    |ap_condition_239     |       and|   0|  0|   2|           1|           1|
+    |icmp_ln25_fu_159_p2  |      icmp|   0|  0|  14|           6|           2|
+    |lshr_ln8_fu_181_p2   |      lshr|   0|  0|  17|           8|           8|
+    |ap_enable_pp0        |       xor|   0|  0|   2|           1|           2|
+    +---------------------+----------+----+---+----+------------+------------+
+    |Total                |          |   0|  0|  49|          22|          14|
+    +---------------------+----------+----+---+----+------------+------------+
+
+    * Multiplexer: 
+    +----------------------+----+-----------+-----+-----------+
+    |         Name         | LUT| Input Size| Bits| Total Bits|
+    +----------------------+----+-----------+-----+-----------+
+    |ap_done_int           |   9|          2|    1|          2|
+    |ap_sig_allocacmp_i_1  |   9|          2|    6|         12|
+    |i_fu_56               |   9|          2|    6|         12|
+    |out_r_WEN_A_local     |   9|          2|    2|          4|
+    +----------------------+----+-----------+-----+-----------+
+    |Total                 |  36|          8|   15|         30|
+    +----------------------+----+-----------+-----+-----------+
+
+    * Register: 
+    +-----------------------------------+----+----+-----+-----------+
+    |                Name               | FF | LUT| Bits| Const Bits|
+    +-----------------------------------+----+----+-----+-----------+
+    |ap_CS_fsm                          |   1|   0|    1|          0|
+    |ap_done_reg                        |   1|   0|    1|          0|
+    |ap_enable_reg_pp0_iter1            |   1|   0|    1|          0|
+    |ap_enable_reg_pp0_iter10           |   1|   0|    1|          0|
+    |ap_enable_reg_pp0_iter11           |   1|   0|    1|          0|
+    |ap_enable_reg_pp0_iter12           |   1|   0|    1|          0|
+    |ap_enable_reg_pp0_iter13           |   1|   0|    1|          0|
+    |ap_enable_reg_pp0_iter2            |   1|   0|    1|          0|
+    |ap_enable_reg_pp0_iter3            |   1|   0|    1|          0|
+    |ap_enable_reg_pp0_iter4            |   1|   0|    1|          0|
+    |ap_enable_reg_pp0_iter5            |   1|   0|    1|          0|
+    |ap_enable_reg_pp0_iter6            |   1|   0|    1|          0|
+    |ap_enable_reg_pp0_iter7            |   1|   0|    1|          0|
+    |ap_enable_reg_pp0_iter8            |   1|   0|    1|          0|
+    |ap_enable_reg_pp0_iter9            |   1|   0|    1|          0|
+    |ap_loop_exit_ready_pp0_iter10_reg  |   1|   0|    1|          0|
+    |ap_loop_exit_ready_pp0_iter11_reg  |   1|   0|    1|          0|
+    |ap_loop_exit_ready_pp0_iter12_reg  |   1|   0|    1|          0|
+    |ap_loop_exit_ready_pp0_iter13_reg  |   1|   0|    1|          0|
+    |ap_loop_exit_ready_pp0_iter1_reg   |   1|   0|    1|          0|
+    |ap_loop_exit_ready_pp0_iter2_reg   |   1|   0|    1|          0|
+    |ap_loop_exit_ready_pp0_iter3_reg   |   1|   0|    1|          0|
+    |ap_loop_exit_ready_pp0_iter4_reg   |   1|   0|    1|          0|
+    |ap_loop_exit_ready_pp0_iter5_reg   |   1|   0|    1|          0|
+    |ap_loop_exit_ready_pp0_iter6_reg   |   1|   0|    1|          0|
+    |ap_loop_exit_ready_pp0_iter7_reg   |   1|   0|    1|          0|
+    |ap_loop_exit_ready_pp0_iter8_reg   |   1|   0|    1|          0|
+    |ap_loop_exit_ready_pp0_iter9_reg   |   1|   0|    1|          0|
+    |conv_reg_259                       |  16|   0|   16|          0|
+    |i_1_reg_215                        |   6|   0|    6|          0|
+    |i_fu_56                            |   6|   0|    6|          0|
+    |nibble_reg_239                     |   4|   0|    4|          0|
+    |scale_load_reg_244                 |  16|   0|   16|          0|
+    |tmp_1_reg_254                      |  32|   0|   32|          0|
+    |trunc_ln8_reg_225                  |   1|   0|    1|          0|
+    |i_1_reg_215                        |  64|  32|    6|          0|
+    |scale_load_reg_244                 |  64|  32|   16|          0|
+    +-----------------------------------+----+----+-----+-----------+
+    |Total                              | 237|  64|  131|          0|
+    +-----------------------------------+----+----+-----+-----------+
+
+
+
+================================================================
+== Interface
+================================================================
+* Summary: 
++-----------------------+-----+-----+------------+--------------+--------------+
+|       RTL Ports       | Dir | Bits|  Protocol  | Source Object|    C Type    |
++-----------------------+-----+-----+------------+--------------+--------------+
+|s_axi_control_AWVALID  |   in|    1|       s_axi|       control|   return void|
+|s_axi_control_AWREADY  |  out|    1|       s_axi|       control|   return void|
+|s_axi_control_AWADDR   |   in|    4|       s_axi|       control|   return void|
+|s_axi_control_WVALID   |   in|    1|       s_axi|       control|   return void|
+|s_axi_control_WREADY   |  out|    1|       s_axi|       control|   return void|
+|s_axi_control_WDATA    |   in|   32|       s_axi|       control|   return void|
+|s_axi_control_WSTRB    |   in|    4|       s_axi|       control|   return void|
+|s_axi_control_ARVALID  |   in|    1|       s_axi|       control|   return void|
+|s_axi_control_ARREADY  |  out|    1|       s_axi|       control|   return void|
+|s_axi_control_ARADDR   |   in|    4|       s_axi|       control|   return void|
+|s_axi_control_RVALID   |  out|    1|       s_axi|       control|   return void|
+|s_axi_control_RREADY   |   in|    1|       s_axi|       control|   return void|
+|s_axi_control_RDATA    |  out|   32|       s_axi|       control|   return void|
+|s_axi_control_RRESP    |  out|    2|       s_axi|       control|   return void|
+|s_axi_control_BVALID   |  out|    1|       s_axi|       control|   return void|
+|s_axi_control_BREADY   |   in|    1|       s_axi|       control|   return void|
+|s_axi_control_BRESP    |  out|    2|       s_axi|       control|   return void|
+|ap_clk                 |   in|    1|  ap_ctrl_hs|   int4_decode|  return value|
+|ap_rst_n               |   in|    1|  ap_ctrl_hs|   int4_decode|  return value|
+|interrupt              |  out|    1|  ap_ctrl_hs|   int4_decode|  return value|
+|in_r_Addr_A            |  out|   32|        bram|          in_r|         array|
+|in_r_EN_A              |  out|    1|        bram|          in_r|         array|
+|in_r_WEN_A             |  out|    1|        bram|          in_r|         array|
+|in_r_Din_A             |  out|    8|        bram|          in_r|         array|
+|in_r_Dout_A            |   in|    8|        bram|          in_r|         array|
+|in_r_Clk_A             |  out|    1|        bram|          in_r|         array|
+|in_r_Rst_A             |  out|    1|        bram|          in_r|         array|
+|scale_Addr_A           |  out|   32|        bram|         scale|         array|
+|scale_EN_A             |  out|    1|        bram|         scale|         array|
+|scale_WEN_A            |  out|    2|        bram|         scale|         array|
+|scale_Din_A            |  out|   16|        bram|         scale|         array|
+|scale_Dout_A           |   in|   16|        bram|         scale|         array|
+|scale_Clk_A            |  out|    1|        bram|         scale|         array|
+|scale_Rst_A            |  out|    1|        bram|         scale|         array|
+|out_r_Addr_A           |  out|   32|        bram|         out_r|         array|
+|out_r_EN_A             |  out|    1|        bram|         out_r|         array|
+|out_r_WEN_A            |  out|    2|        bram|         out_r|         array|
+|out_r_Din_A            |  out|   16|        bram|         out_r|         array|
+|out_r_Dout_A           |   in|   16|        bram|         out_r|         array|
+|out_r_Clk_A            |  out|    1|        bram|         out_r|         array|
+|out_r_Rst_A            |  out|    1|        bram|         out_r|         array|
++-----------------------+-----+-----+------------+--------------+--------------+
+

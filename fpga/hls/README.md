@@ -13,7 +13,7 @@ One HLS unit per weight format. Each unit = **decode stage** (4-bit weight → F
 | `nf4/` | 16-entry codebook ROM lookup × absmax scale | Core (Week 5–6) |
 | `mxfp4/` | E2M1 decode + shared E8M0 scale as exponent shift | Core (Week 6, cut last) |
 | `common/` | shared MAC/adder tree, testbench helpers | — |
-| `gemv/fp16/` | no decode (FP16 weights × FP16 x baseline) | open PR #9 |
+| `gemv/fp16/` | no decode (FP16 weights × FP16 x baseline) | merged (#9); timing fix PR #19 |
 
 ## Rules (from the proposal, §4.2)
 - Decode stage synthesized **alone and inside the unit**, so its cost is reported separately from the MAC (otherwise the big FP16 MAC hides format differences; see `docs/decisions.md` D-001).

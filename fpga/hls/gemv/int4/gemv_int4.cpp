@@ -2,7 +2,7 @@
 #include "../../../../cpu/decode/int4.hpp" // unpack_int4 (same CPU golden as int4_decode)
 
 // End-to-end INT4 GEMV: unpack + scale to FP16, then FP16×FP16 MAC into float.
-// Mirrors gemv_fp16 (PR #9): N=64, fp16_t x, float accumulator, same interface style.
+// Mirrors gemv_fp16 (PR #19 timing fix): N=64, fp16_t x, float acc, plain PIPELINE.
 void gemv_int4(
     const uint8_t weights[INT4_BYTES],
     const fp16_t scale[INT4_NUM_SCALES],
@@ -21,7 +21,7 @@ void gemv_int4(
     gemv_loop:
     for (int j{0}; j < GEMV_N; ++j)
     {
-#pragma HLS PIPELINE II=1
+#pragma HLS PIPELINE
         // Low nibble first (idx 0), then high — same packing as int4_decode / cpu/decode.
         const int byte_idx{j / 2};
         const int nibble_idx{j % 2};

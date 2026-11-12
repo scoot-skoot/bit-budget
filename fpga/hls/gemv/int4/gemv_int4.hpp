@@ -3,7 +3,7 @@
 #include <cstdint>
 #include "fp16_type.hpp"
 
-// Same length as the FP16 GEMV baseline (PR #9): one 64-element dot product.
+// Same length as the FP16 GEMV baseline (gemv/fp16): one 64-element dot product.
 constexpr int GEMV_N = 64;
 
 // INT4 packing matches fpga/hls/int4/: g=32 → two FP16 scales, 32 packed bytes.

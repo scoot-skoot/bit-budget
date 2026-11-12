@@ -1,10 +1,10 @@
 # INT4 GEMV (decode + MAC)
 
 Single-lane end-to-end INT4 GEMV for the quantization-tax comparison against the
-FP16 GEMV baseline (PR #9 / `gemv/fp16`). Same template: **one 64-element dot
-product** (one output), FP16 activations, float accumulator. Weights arrive as
-packed INT4 plus two per-group FP16 scales (g=32) and are decoded inline with
-the same semantics as `fpga/hls/int4/int4_decode`.
+FP16 GEMV baseline (`gemv/fp16`, float accumulator + plain `PIPELINE` as in PR #19).
+Same template: **one 64-element dot product** (one output), FP16 activations,
+float accumulator. Weights arrive as packed INT4 plus two per-group FP16 scales
+(g=32) and are decoded inline with the same semantics as `fpga/hls/int4/int4_decode`.
 
 ## Files
 - Top function: `gemv_int4`
@@ -42,7 +42,9 @@ reports to `results/raw/hls/`.
 ## Notes
 - Accumulator is `float`; after decode, both FP16 operands are cast to `float`
   before the multiply — same MAC as `gemv_fp16` so the resource delta is decode.
-- Expect II > 1 from the float accumulation dependency (PIPELINE is set explicitly
-  so the report shows it).
+- `gemv_loop` uses a plain `#pragma HLS PIPELINE` (no forced `II=1`), matching
+  PR #19’s FP16 GEMV timing fix. A float add depends on the previous iteration’s
+  sum, so II=1 is not reachable at 10 ns; forcing it made the FP16 baseline stretch
+  the clock to ~46.7 ns. Unforced, that baseline achieved II=6 at 7.256 ns.
 - `_Float16` is GCC/Clang only (not MSVC); local C sim assumes g++/Clang.
-- Synthesis has **not** been run in CI/this VM (no Vitis here).
+- Synthesis has **not** been run in CI/this VM (no Vitis here) — still pending for Trey.

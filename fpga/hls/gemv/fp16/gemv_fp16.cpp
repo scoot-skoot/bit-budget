@@ -18,7 +18,7 @@ void gemv_fp16(
     gemv_loop:
     for (int j{0}; j < GEMV_N; ++j)
     {
-#pragma HLS PIPELINE II=1
+#pragma HLS PIPELINE
         // Cast both FP16 operands to float before multiply (float accumulator).
         acc += static_cast<float>(weights[j]) * static_cast<float>(x[j]);
     }

@@ -29,5 +29,19 @@ g++ -std=c++17 fpga/hls/gemv/fp16/gemv_fp16.cpp fpga/hls/gemv/fp16/gemv_fp16_tb.
 
 ## Notes
 - Accumulator is `float`; both FP16 operands are cast to `float` before the multiply.
-- Expect II > 1 from the float accumulation dependency (PIPELINE is set explicitly so the report shows it).
+- `gemv_loop` uses a plain `#pragma HLS PIPELINE` (no forced `II=1`). A float add depends on the previous
+  iteration's sum, so II=1 is not reachable at 10 ns; forcing it made the tool stretch the clock instead
+  (46.7 ns estimated vs 10 ns target). Unforced, the tool picks II=6 and meets timing.
 - `_Float16` is GCC/Clang only (not MSVC); local C sim assumes g++/Clang.
+
+## Results (2026-11-10, Vitis HLS 2026.1, `run_hls.tcl`)
+| Metric | Value |
+|---|---|
+| C simulation | PASS (max error 0) |
+| Estimated clock | 7.256 ns (+2.70 ns uncertainty, within 10 ns) |
+| Loop II achieved | 6 |
+| Latency | 393 cycles |
+| LUT / FF / DSP / BRAM_18K | 1020 / 683 / 5 / 0 |
+
+Reports: `results/raw/hls/gemv_fp16_csynth.{rpt,xml}`. Rerun with
+`vitis-run --mode hls --tcl fpga/hls/gemv/fp16/run_hls.tcl`.

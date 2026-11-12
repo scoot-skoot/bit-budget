@@ -32,7 +32,7 @@ cpu/scripts/run_baseline.sh
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r analysis/requirements.txt
 python analysis/plot_roofline.py "results/raw/gemv_baseline_*.csv" \
-  --stream results/stream.csv --peak-gflops 100 -o results/processed/roofline.png
+  --stream results/raw/stream.csv --peak-gflops 80 -o results/processed/roofline.png
 ```
 
 ### Python only (analysis, plots, accuracy)

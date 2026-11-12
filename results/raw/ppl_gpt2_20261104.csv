@@ -1,0 +1,9 @@
+model,format,group,bits_per_weight,ppl,nll,tokens_scored,max_tokens,ctx,stride,dataset,split,data_revision,model_revision,quantized_layers,compute_dtype,torch,seconds,git_commit
+gpt2,fp32,0,32.0,26.186889040030312,3.265258867196563,65535,65536,1024,512,wikitext-2-raw-v1,test,b08601e,607a30d,none,fp32,2.14.1+cpu,232.1,bbac40c
+gpt2,fp16,0,16.0,26.187174844753912,3.265269781175827,65535,65536,1024,512,wikitext-2-raw-v1,test,b08601e,607a30d,48 Conv1D (attn+mlp); wte/wpe/lm_head fp32,fp32,2.14.1+cpu,243.3,bbac40c
+gpt2,int4,32,4.5,28.749819359342418,3.358631484070313,65535,65536,1024,512,wikitext-2-raw-v1,test,b08601e,607a30d,48 Conv1D (attn+mlp); wte/wpe/lm_head fp32,fp32,2.14.1+cpu,204.2,bbac40c
+gpt2,nf4,64,4.25,28.189534042114126,3.338950775798711,65535,65536,1024,512,wikitext-2-raw-v1,test,b08601e,607a30d,48 Conv1D (attn+mlp); wte/wpe/lm_head fp32,fp32,2.14.1+cpu,203.2,bbac40c
+gpt2,nf4,32,4.5,27.990405797865556,3.331861801381023,65535,65536,1024,512,wikitext-2-raw-v1,test,b08601e,607a30d,48 Conv1D (attn+mlp); wte/wpe/lm_head fp32,fp32,2.14.1+cpu,201.7,bbac40c
+gpt2,nf4_c8,64,4.25,28.163774209071555,3.3380365496197637,65535,65536,1024,512,wikitext-2-raw-v1,test,b08601e,607a30d,48 Conv1D (attn+mlp); wte/wpe/lm_head fp32,fp32,2.14.1+cpu,221.7,bbac40c
+gpt2,nf4_c8,32,4.5,27.98476244133527,3.331660163521703,65535,65536,1024,512,wikitext-2-raw-v1,test,b08601e,607a30d,48 Conv1D (attn+mlp); wte/wpe/lm_head fp32,fp32,2.14.1+cpu,221.8,bbac40c
+gpt2,mxfp4,32,4.25,30.82302065025655,3.428261834507159,65535,65536,1024,512,wikitext-2-raw-v1,test,b08601e,607a30d,48 Conv1D (attn+mlp); wte/wpe/lm_head fp32,fp32,2.14.1+cpu,249.8,bbac40c

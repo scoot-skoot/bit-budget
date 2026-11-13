@@ -50,6 +50,7 @@ results/processed/*.pdf
 # Test Compilation Files
 *.gch
 int4_tb
+gemv_int4_tb
 
 
 

@@ -1,0 +1,32 @@
+<!-- FAKE test data — old DSP48E field name + undef latency -->
+<profile>
+  <ReportVersion><Version>2020.2-FAKE</Version></ReportVersion>
+  <UserAssignments>
+    <Part>xc7z020-clg400-1</Part>
+    <TopModelName>FAKE_dsp48e</TopModelName>
+    <TargetClockPeriod>10.00</TargetClockPeriod>
+    <ClockUncertainty>1.25</ClockUncertainty>
+  </UserAssignments>
+  <PerformanceEstimates>
+    <SummaryOfTimingAnalysis>
+      <EstimatedClockPeriod>8.000</EstimatedClockPeriod>
+    </SummaryOfTimingAnalysis>
+    <SummaryOfOverallLatency>
+      <Best-caseLatency>undef</Best-caseLatency>
+      <Worst-caseLatency>undef</Worst-caseLatency>
+      <Interval-min>undef</Interval-min>
+    </SummaryOfOverallLatency>
+    <SummaryOfLoopLatency>
+      <a><PipelineII>3</PipelineII></a>
+      <b><PipelineII>-</PipelineII></b>
+    </SummaryOfLoopLatency>
+  </PerformanceEstimates>
+  <AreaEstimates>
+    <Resources>
+      <BRAM_18K>1</BRAM_18K>
+      <DSP48E>2</DSP48E>
+      <FF>3</FF>
+      <LUT>4</LUT>
+    </Resources>
+  </AreaEstimates>
+</profile>

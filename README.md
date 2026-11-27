@@ -8,8 +8,8 @@ Edge LLM decode is mostly memory-bound GEMV. Storing weights in 4 bits cuts traf
 
 ```
 cpu/           C++ GEMV benchmarks, harness, STREAM + perf scripts
-analysis/      Roofline plots, accuracy scripts
-fpga/hls/      HLS decode+MAC units (later)
+analysis/      Roofline plots, accuracy scripts, HLS csynth parser
+fpga/hls/      HLS decode+MAC units (int4, gemv, …)
 docs/          decisions, measurement protocol, experiment logs
 results/raw/   committed CSVs (+ .machine.txt); never hand-edit
 results/processed/  generated figures (gitignored)
@@ -33,6 +33,10 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r analysis/requirements.txt
 python analysis/plot_roofline.py "results/raw/gemv_baseline_*.csv" \
   --stream results/raw/stream.csv --peak-gflops 80 -o results/processed/roofline.png
+
+# HLS synthesis summary (csynth.xml under fpga/hls or results/raw/hls)
+python3 analysis/parse_csynth.py
+# or: python3 analysis/parse_csynth.py --manifest results/raw/hls/manifest.csv
 ```
 
 ### Python only (analysis, plots, accuracy)

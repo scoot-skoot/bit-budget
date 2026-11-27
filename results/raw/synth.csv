@@ -1,5 +1,5 @@
-design,format,stage,source_commit,hls_version,part,target_clock_ns,clock_uncertainty_ns,est_clock_ns,fmax_est_mhz,timing_met,latency_best,latency_worst,interval_min,loop_ii,max_loop_ii,LUT,FF,DSP,BRAM_18K,source_file,notes
-vector_add,fp32,hello,2c7cfd2,2026.1,xc7z020-clg400-1,10.0,2.70,7.256,137.82,True,70,70,64,VITIS_LOOP_4_1=1,1,481,293,2,0,results/raw/hls/vector_add_csynth.xml,HLS hello world; not part of the comparison
-fp16_mac,fp16,baseline,93c0922,2026.1,xc7z020-clg400-1,10.0,2.70,6.865,145.67,True,454,454,459,VITIS_LOOP_7_1=7,7,290,303,4,0,results/raw/hls/fp16_mac_csynth.xml,64-elem FP16 dot product; half accumulator; II=7 from hadd dependency
-int4_decode,int4,decode,a472876,2026.1,xc7z020-clg400-1,10.0,2.70,6.865,145.67,True,78,78,64,decode_loop=1,1,225,364,2,0,results/raw/hls/int4_decode_csynth.xml,PR #8: 64 weights; g=32 two FP16 scales; FP16 out
-gemv_fp16,fp16,baseline,c9312ac,2026.1,xc7z020-clg400-1,10.0,2.70,46.744,21.39,False,72,72,70,gemv_loop=1,1,921,551,5,0,results/raw/hls/gemv_fp16_csynth.xml,PR #9: FP32 accumulator forced to II=1; misses timing; not usable yet
+design,part,target_clock_ns,est_clock_ns,timing_met,latency_min,latency_max,II,LUT,FF,DSP,BRAM,source_report,format,stage,source_commit,notes
+vector_add,xc7z020-clg400-1,10.0,7.256,True,70,70,1,481,293,2,0,results/raw/hls/vector_add_csynth.xml,fp32,hello,2c7cfd2,HLS hello world; not part of the comparison
+fp16_mac,xc7z020-clg400-1,10.0,6.865,True,454,454,7,290,303,4,0,results/raw/hls/fp16_mac_csynth.xml,fp16,baseline,93c0922,64-elem FP16 dot product; half accumulator; II=7 from hadd dependency
+int4_decode,xc7z020-clg400-1,10.0,6.865,True,78,78,1,225,364,2,0,results/raw/hls/int4_decode_csynth.xml,int4,decode,a472876,PR #8: 64 weights; g=32 two FP16 scales; FP16 out
+gemv_fp16,xc7z020-clg400-1,10.0,7.256,True,393,393,6,1020,683,5,0,results/raw/hls/gemv_fp16_csynth.xml,fp16,baseline,bc70063,PR #19: FP16 activations + relaxed II; meets 10 ns

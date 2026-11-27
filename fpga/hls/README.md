@@ -22,4 +22,28 @@ One HLS unit per weight format. Each unit = **decode stage** (4-bit weight → F
 - Report bits/weight including scales: INT4 g32 + FP16 = 4.5; NF4 g64 + FP16 = 4.25; MXFP4 g32 + E8M0 = 4.25.
 
 ## Toolchain
-AMD Vivado / Vitis HLS (free Standard edition supports xc7z020). Large install (~50–100 GB): start the download early. Project dirs (`proj_*`, `solution*`, `.Xil`) are gitignored; commit only sources, Tcl scripts, and exported reports (`csynth.rpt`, utilization/timing summaries).
+AMD Vivado / Vitis HLS (free Standard edition supports xc7z020). Large install (~50–100 GB): start the download early. Project dirs (`proj_*`, `solution*`, `.Xil`) are gitignored; commit only sources, Tcl scripts, and exported reports (`csynth.rpt` / `csynth.xml`, utilization/timing summaries).
+
+## Parsing synthesis reports
+
+After C synthesis, each solution writes `syn/report/<top>_csynth.xml` (and `.rpt`).
+Copy those into `results/raw/hls/` (the Tcl scripts already do this for committed designs)
+or leave them under `fpga/hls/**/syn/report/`.
+
+Rebuild the summary CSV (one row per design: part, clocks, timing_met, latency min/max,
+II, LUT/FF/DSP/BRAM, source path):
+
+```bash
+# Scan fpga/hls and results/raw/hls for any *csynth.xml (no design list hard-coded)
+python3 analysis/parse_csynth.py
+
+# Or rebuild from the manifest (adds format/stage/commit for plot_pareto.py)
+python3 analysis/parse_csynth.py --manifest results/raw/hls/manifest.csv
+
+# Single report / dry-run
+python3 analysis/parse_csynth.py fpga/hls/hello/csynth.xml --dry-run
+```
+
+Output defaults to `results/raw/synth.csv`. Missing or malformed reports exit with an
+error. FAKE fixtures under `analysis/test_data/fake_csynth/` are for unit tests only —
+the parser refuses to write them into `results/`.

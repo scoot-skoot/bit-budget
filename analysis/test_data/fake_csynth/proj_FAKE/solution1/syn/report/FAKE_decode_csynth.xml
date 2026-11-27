@@ -1,0 +1,32 @@
+<!-- FAKE test data — not a real Vitis HLS run -->
+<profile>
+  <ReportVersion><Version>2026.1-FAKE</Version></ReportVersion>
+  <UserAssignments>
+    <Part>xc7z020-clg400-1</Part>
+    <TopModelName>FAKE_decode</TopModelName>
+    <TargetClockPeriod>10.00</TargetClockPeriod>
+    <ClockUncertainty>2.70</ClockUncertainty>
+  </UserAssignments>
+  <PerformanceEstimates>
+    <SummaryOfTimingAnalysis>
+      <EstimatedClockPeriod>6.500</EstimatedClockPeriod>
+    </SummaryOfTimingAnalysis>
+    <SummaryOfOverallLatency>
+      <Best-caseLatency>80</Best-caseLatency>
+      <Worst-caseLatency>88</Worst-caseLatency>
+      <Interval-min>64</Interval-min>
+      <Interval-max>64</Interval-max>
+    </SummaryOfOverallLatency>
+    <SummaryOfLoopLatency>
+      <decode_loop><PipelineII>1</PipelineII></decode_loop>
+    </SummaryOfLoopLatency>
+  </PerformanceEstimates>
+  <AreaEstimates>
+    <Resources>
+      <BRAM_18K>0</BRAM_18K>
+      <DSP>2</DSP>
+      <FF>100</FF>
+      <LUT>200</LUT>
+    </Resources>
+  </AreaEstimates>
+</profile>

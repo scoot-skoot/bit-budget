@@ -1,0 +1,32 @@
+PYNQ-Z2, 2026-12-05, Jupyter cell: %run int4_board_test.py  (int4_board.bit from build_bitstream.tcl)
+
+IPs: ['int4_decode_0', 'ps7']
+Running on the PYNQ-Z2 PL.
+tb0     bit-exact 64/64  within tol 64/64
+tb1     bit-exact 64/64  within tol 64/64
+tb2     bit-exact 64/64  within tol 64/64
+rand0   bit-exact 64/64  within tol 64/64
+rand1   bit-exact 64/64  within tol 64/64
+rand2   bit-exact 64/64  within tol 64/64
+rand3   bit-exact 64/64  within tol 64/64
+rand4   bit-exact 64/64  within tol 64/64
+rand5   bit-exact 64/64  within tol 64/64
+rand6   bit-exact 64/64  within tol 64/64
+rand7   bit-exact 64/64  within tol 64/64
+rand8   bit-exact 64/64  within tol 64/64
+rand9   bit-exact 64/64  within tol 64/64
+rand10  bit-exact 64/64  within tol 64/64
+rand11  bit-exact 64/64  within tol 64/64
+rand12  bit-exact 64/64  within tol 64/64
+rand13  bit-exact 64/64  within tol 64/64
+rand14  bit-exact 64/64  within tol 64/64
+rand15  bit-exact 64/64  within tol 64/64
+rand16  bit-exact 64/64  within tol 64/64
+rand17  bit-exact 64/64  within tol 64/64
+rand18  bit-exact 64/64  within tol 64/64
+rand19  bit-exact 64/64  within tol 64/64
+
+23 vectors, 1472 values
+bit-exact: 1472/1472   within tolerance: 1472/1472
+BIT EXACT on every vector
+start->done wall time (Python + AXI overhead, NOT the HLS latency): median 63.7 us, min 61.2 us, max 156.2 us
